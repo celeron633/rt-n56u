@@ -33,10 +33,14 @@ FLASH_SIZE = 8
 endif
 endif
 
+ifeq ($(CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT),y)
+SPI_FIRMWARE_OFFSET = 0x90000
+else
 ifeq ($(CONFIG_MTD_K2_V22_5_LAYOUT),y)
 SPI_FIRMWARE_OFFSET = 0xa0000
 else
 SPI_FIRMWARE_OFFSET = 0x50000
+endif
 endif
 
 ifeq ($(CONFIG_WITHOUT_KERNEL),y)
@@ -173,6 +177,14 @@ endif
 	#===========================================
 endif
 	# Pack final image and write headers
+ifeq ($(CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT),y)
+	@MAX_SIZE=$$(( 0x1000000 - 0x90000 - $(CONFIG_MTD_STORE_PART_SIZ) - 0x10000 - 64 )); \
+	SIZE=$$(wc -c < $(KERNELZ).$(COMP)); \
+	if [ $$SIZE -gt $$MAX_SIZE ]; then \
+		echo "RE-CP-02 image exceeds $$MAX_SIZE bytes (Config and Storage reserved)"; \
+		exit 1; \
+	fi
+endif
 ifeq ($(CONFIG_MTD_K2_V22_5_LAYOUT),y)
 	@MAX_SIZE=$$(( $(FLASH_SIZE)*1024*1024 - $(SPI_FIRMWARE_OFFSET) - $(CONFIG_MTD_STORE_PART_SIZ) - 64 )); \
 	SIZE=$$(wc -c < $(KERNELZ).$(COMP)); \

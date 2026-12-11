@@ -118,6 +118,8 @@ WSL 用户请参阅 [WSL 编译指南](docs/build-wsl.md)，包含工具链、GN
 
 K2 的版本选择、分区布局和编译目标见 [K2 适配说明](docs/k2.md)。
 
+JDCloud RE-CP-02 的 NOR 分区、MT7915 PA/LNA 校准策略及验证方式见 [RE-CP-02 适配说明](docs/re-cp-02.md)。
+
 * 安装依赖包
 
 ```shell

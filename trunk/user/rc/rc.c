@@ -231,6 +231,10 @@ set_timezone(void)
 static void
 init_gpio_leds_buttons(void)
 {
+#if defined (BOARD_GPIO_LED_UNUSED)
+	cpu_gpio_set_pin_direction(BOARD_GPIO_LED_UNUSED, 1);
+	cpu_gpio_set_pin(BOARD_GPIO_LED_UNUSED, LED_OFF);
+#endif
 #if defined (BOARD_HC5761)
 	/* MT7620 WLED/GPIO72 is driven by the software 2.4 GHz LED. */
 	cpu_gpio_mode_set_bit(13, 1);

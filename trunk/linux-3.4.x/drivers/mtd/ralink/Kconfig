@@ -113,6 +113,16 @@ config MTD_NAND_USE_UBI_PART
 	select MTD_UBI
 	select MTD_UBI_GLUEBI
 
+config MTD_JDCLOUD_RE_CP_02_LAYOUT
+	bool "JDCloud RE-CP-02 SPI flash layout"
+	default n
+	depends on MTD_SPI_RALINK && RALINK_MT7621 && RT2880_FLASH_16M
+	help
+	  Keep U-Boot at 0x0 (256 KiB), its environment at 0x40000,
+	  and read-only Factory at 0x50000 (256 KiB). Firmware starts
+	  at 0x90000. Padavan Config is a separate 64 KiB sector before
+	  Storage at the end of flash, preserving the U-Boot environment.
+
 config MTD_HC5761_LAYOUT
 	bool "HiWiFi HC5761 SPI flash layout"
 	default n

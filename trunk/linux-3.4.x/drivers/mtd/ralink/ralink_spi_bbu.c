@@ -160,7 +160,10 @@ void spic_init(void)
 	clk_sys = get_surfboard_sysclk() / 1000000;
 #if defined (CONFIG_RALINK_MT7621)
 	/* MT7621 sys_clk 220 MHz */
-#if defined (CONFIG_MTD_SPI_FAST_CLOCK)
+#if defined (CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT)
+	/* Match OpenWrt's 10 MHz ceiling for this board. */
+	clk_div = (clk_sys + 9) / 10;
+#elif defined (CONFIG_MTD_SPI_FAST_CLOCK)
 	clk_div = 5;	/* hclk/5 -> 44.0 MHz */
 #else
 	clk_div = 7;	/* hclk/7 -> 31.4 MHz */

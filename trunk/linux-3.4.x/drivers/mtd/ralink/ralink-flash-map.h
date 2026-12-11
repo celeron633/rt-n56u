@@ -1,9 +1,16 @@
 #ifndef __RALINK_FLASH_MAP_H__
 #define __RALINK_FLASH_MAP_H__
 
+#if defined (CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT)
+#define MTD_BOOT_PART_SIZE		0x00040000
+#define MTD_FACTORY_PART_SIZE		0x00040000
+#define MTD_CONFIG_TAIL_RESERVE		0x00010000
+#else
 #define MTD_BOOT_PART_SIZE		0x00030000	/* 192K */
-#define MTD_CONFIG_PART_SIZE		0x00010000	/*  64K */
 #define MTD_FACTORY_PART_SIZE		0x00010000	/*  64K */
+#define MTD_CONFIG_TAIL_RESERVE		0
+#endif
+#define MTD_CONFIG_PART_SIZE		0x00010000	/*  64K */
 #if defined (CONFIG_MTD_STORE_PART_SIZ) && (CONFIG_MTD_STORE_PART_SIZ >= 0x10000)
 #define MTD_STORE_PART_SIZE		CONFIG_MTD_STORE_PART_SIZ
 #else
@@ -44,14 +51,27 @@ static struct mtd_partition rt2880_partitions[] = {
 		name:   "Bootloader",		/* mtdblock0 */
 		size:   MTD_BOOT_PART_SIZE,	/* 192K */
 		offset: 0,
+#if defined (CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT)
+		mask_flags: MTD_WRITEABLE,
+#endif
 	}, {
 		name:   "Config",		/* mtdblock1 */
 		size:   MTD_CONFIG_PART_SIZE,	/* 64K */
+#if defined (CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT)
+		/* Padavan NVRAM must not overwrite the U-Boot environment. */
+		offset: IMAGE1_SIZE - MTD_STORE_PART_SIZE - MTD_CONFIG_PART_SIZE,
+#else
 		offset: MTDPART_OFS_APPEND,
+#endif
 	}, {
 		name:   "Factory",		/* mtdblock2 */
 		size:   MTD_FACTORY_PART_SIZE,	/* 64K */
+#if defined (CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT)
+		offset: 0x50000,
+		mask_flags: MTD_WRITEABLE,
+#else
 		offset: MTDPART_OFS_APPEND,
+#endif
 	}, {
 		name:   "Kernel",		/* mtdblock3 */
 		size:   0,			/* calc */
@@ -65,12 +85,24 @@ static struct mtd_partition rt2880_partitions[] = {
 	}, {
 		name:   "Storage",		/* mtdblock5 */
 		size:   MTD_STORE_PART_SIZE,	/* 64K */
+#if defined (CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT)
+		offset: IMAGE1_SIZE - MTD_STORE_PART_SIZE,
+#else
 		offset: MTDPART_OFS_APPEND,
+#endif
 	}, {
 		name:   "Firmware_Stub",	/* mtdblock6 */
 		size:   0,			/* calc */
 		offset: MTD_KERNEL_PART_OFFSET,
 	}
+#if defined (CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT)
+	, {
+		name: "U-Boot_env",
+		size: 0x10000,
+		offset: 0x40000,
+		mask_flags: MTD_WRITEABLE,
+	}
+#endif
 #if defined (CONFIG_MTD_K2_V22_5_LAYOUT)
 	/* Keep the existing Kernel/RootFS/Storage/Firmware_Stub indices. */
 	, {
@@ -120,14 +152,14 @@ inline void recalc_partitions(uint64_t flash_size, uint32_t kernel_size)
 	rt2880_partitions[3].size = CONFIG_MTD_KERNEL_PART_SIZ;
 #endif
 	/* calc "RootFS" size */
-	rt2880_partitions[4].size = flash_size - (MTD_KERNEL_PART_OFFSET + rt2880_partitions[MTD_STORE_PART_IDX].size + rt2880_partitions[3].size);
+	rt2880_partitions[4].size = flash_size - (MTD_KERNEL_PART_OFFSET + rt2880_partitions[MTD_STORE_PART_IDX].size + rt2880_partitions[3].size + MTD_CONFIG_TAIL_RESERVE);
 #else
 	/* ROOTFS_IN_RAM */
-	rt2880_partitions[3].size = flash_size - (MTD_KERNEL_PART_OFFSET + rt2880_partitions[MTD_STORE_PART_IDX].size);
+	rt2880_partitions[3].size = flash_size - (MTD_KERNEL_PART_OFFSET + rt2880_partitions[MTD_STORE_PART_IDX].size + MTD_CONFIG_TAIL_RESERVE);
 #endif
 
 	/* calc "Firmware_Stub" size (allow crossing over "Storage" for <= 8 MB flash) */
-	rt2880_partitions[MTD_FWSTUB_PART_IDX].size = flash_size - MTD_KERNEL_PART_OFFSET;
+	rt2880_partitions[MTD_FWSTUB_PART_IDX].size = flash_size - MTD_KERNEL_PART_OFFSET - MTD_CONFIG_TAIL_RESERVE;
 	if (flash_size > 0x00800000)
 		rt2880_partitions[MTD_FWSTUB_PART_IDX].size -= rt2880_partitions[MTD_STORE_PART_IDX].size;
 }

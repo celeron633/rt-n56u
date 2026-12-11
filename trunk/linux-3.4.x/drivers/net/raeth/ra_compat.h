@@ -68,7 +68,10 @@ typedef u32 netdev_features_t;
 #define RAETH_HW_CL45		/* FE support native MDIO 'clause 45' access */
 #endif
 
-#if defined (CONFIG_MTD_HC5761_LAYOUT)
+#if defined (CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT)
+#define MTD_GMAC0_OFFSET	0x3fff4
+#define MTD_GMAC2_OFFSET	0x3fffa
+#elif defined (CONFIG_MTD_HC5761_LAYOUT)
 #define MTD_GMAC0_OFFSET	0x04
 #define MTD_GMAC2_OFFSET	0x04
 #elif defined (CONFIG_RALINK_MT7621)

@@ -304,7 +304,12 @@ INT NICReadEEPROMParameters(RTMP_ADAPTER *pAd, RTMP_STRING *mac_addr)
 		BOOLEAN bCalFree = FALSE;
 #endif
 		/* If we are run in Multicard mode */
+#ifdef CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT
+		if (ops->eeinit(pAd) != NDIS_STATUS_SUCCESS)
+			return FALSE;
+#else
 		ops->eeinit(pAd);
+#endif
 #ifdef CAL_FREE_IC_SUPPORT
 		RTMP_CAL_FREE_IC_CHECK(pAd, bCalFree);
 		if (bCalFree) {

@@ -248,7 +248,9 @@ get_wired_mac_is_single(void)
 inline int
 get_wired_mac_e2p_offset(int is_wan)
 {
-#if defined (BOARD_HC5761)
+#if defined (BOARD_RE_CP_02)
+	return is_wan ? 0x3fffa : 0x3fff4;
+#elif defined (BOARD_HC5761)
 	return OFFSET_MAC_ADDR_WSOC;
 #elif defined (BOARD_N14U) || defined (BOARD_N11P)
 	return 0x018E;

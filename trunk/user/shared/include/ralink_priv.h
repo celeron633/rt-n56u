@@ -245,7 +245,12 @@ typedef struct _PAIR_CHANNEL_FREQ_ENTRY
 #define OFFSET_MAC_GMAC2	0x0022
 #endif
 #define OFFSET_MAC_ADDR_WSOC	0x0004
+#if defined (BOARD_RE_CP_02)
+/* MT7915 DBDC keeps both radio MACs in the same EEPROM, not at +0x8000. */
+#define OFFSET_MAC_ADDR_INIC	0x000a
+#else
 #define OFFSET_MAC_ADDR_INIC	0x8004
+#endif
 #define OFFSET_PIN_CODE		0x0180
 #define OFFSET_TXBF_PARA	0x01A0
 #define OFFSET_BOOT_VER		0x018A

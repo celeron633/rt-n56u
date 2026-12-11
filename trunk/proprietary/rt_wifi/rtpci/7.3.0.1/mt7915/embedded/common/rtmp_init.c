@@ -377,7 +377,12 @@ INT32 WfEPROMSysInit(RTMP_ADAPTER *pAd)
 	RtmpChipOpsEepromHook(pAd, pAd->infType, E2P_NONE);
 	/* We should read EEPROM for all cases */
 	/* TODO: shiang-7603, revise this! */
+#ifdef CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT
+	if (!NICReadEEPROMParameters(pAd, (RTMP_STRING *)mac))
+		return NDIS_STATUS_FAILURE;
+#else
 	NICReadEEPROMParameters(pAd, (RTMP_STRING *)mac);
+#endif
 	hc_radio_init(pAd, pAd->RfIcType, pAd->CommonCfg.dbdc_mode);
 	/* +++Add by shiang for debug */
 	RfIC = HcGetRadioRfIC(pAd);

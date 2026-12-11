@@ -146,7 +146,13 @@ void RtmpFlashWrite(
 	ULONG a,
 	ULONG b)
 {
+#ifdef CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT
+	/* Calibration is device-specific and Factory is read-only on RE-CP-02. */
+	MTWF_LOG(DBG_CAT_CFG, DBG_SUBCAT_ALL, DBG_LVL_ERROR,
+		("RE-CP-02: refusing to overwrite Factory calibration\n"));
+#else
 	flash_write(hdev_ctrl, p, a, b);
+#endif
 }
 
 
@@ -409,6 +415,13 @@ static NDIS_STATUS rtmp_ee_flash_init(PRTMP_ADAPTER pAd, PUCHAR start)
 	cap->ee_inited = 1;
 
 	if (validFlashEepromID(pAd) == FALSE) {
+#ifdef CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT
+		/* Never replace missing board calibration with a generic FEM image. */
+		cap->ee_inited = 0;
+		MTWF_LOG(DBG_CAT_HW, DBG_SUBCAT_ALL, DBG_LVL_ERROR,
+			("RE-CP-02: invalid Factory EEPROM; WiFi initialization refused\n"));
+		return NDIS_STATUS_FAILURE;
+#endif
 		if (rtmp_ee_flash_reset(pAd, start) != NDIS_STATUS_SUCCESS) {
 			MTWF_LOG(DBG_CAT_HW, DBG_SUBCAT_ALL, DBG_LVL_ERROR, ("rtmp_ee_init(): rtmp_ee_flash_init() failed\n"));
 			return NDIS_STATUS_FAILURE;
@@ -456,7 +469,18 @@ NDIS_STATUS rtmp_nv_init(RTMP_ADAPTER *pAd)
 
 	if (pAd->EEPROMImage) {
 		NdisZeroMemory(pAd->EEPROMImage, get_dev_eeprom_size(pAd));
+#ifdef CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT
+		/* Use a partition-relative offset; check the read before applying FEM data. */
+		if (get_dev_eeprom_offset(pAd) != 0 ||
+		    get_dev_eeprom_size(pAd) != 0x20000 ||
+		    ra_mtd_read_nm("Factory", 0, 0x20000, pAd->EEPROMImage)) {
+			MTWF_LOG(DBG_CAT_HW, DBG_SUBCAT_ALL, DBG_LVL_ERROR,
+				("RE-CP-02: cannot read Factory EEPROM; WiFi initialization refused\n"));
+			return NDIS_STATUS_FAILURE;
+		}
+#else
 		RtmpFlashRead(pAd->hdev_ctrl, pAd->EEPROMImage, get_dev_eeprom_offset(pAd), get_dev_eeprom_size(pAd));
+#endif
 
 #ifdef PRE_CAL_MT7622_SUPPORT
 		if (IS_MT7622(pAd)) {

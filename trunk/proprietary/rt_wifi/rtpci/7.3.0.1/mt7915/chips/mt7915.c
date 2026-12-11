@@ -3387,6 +3387,10 @@ extern RTMP_STRING *get_dev_eeprom_binary(VOID *pvAd);
 
 UCHAR *mt7915_get_default_bin_image(RTMP_ADAPTER *ad)
 {
+#ifdef CONFIG_MTD_JDCLOUD_RE_CP_02_LAYOUT
+	/* PA/LNA, FEM and power calibration must come from this device's Factory. */
+	return NULL;
+#endif
 #ifdef MULTI_INF_SUPPORT
 	if (multi_inf_get_idx(ad) == 0) {
 #if defined(CONFIG_FIRST_IF_EPAELNA)
